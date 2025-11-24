@@ -1,0 +1,453 @@
+<%- include("partials/header.ejs") %>
+        <main class="form-signin w-100 m-auto">
+            <% if (locals.error) { %>
+                <div class="d-flex flex-row justify-content-center align-items-center alert alert-danger mb-4 error-alert">
+                    <%= error %>
+                </div>
+            <% } %>
+            <div class="d-flex flex-row flex-wrap p-4">
+            <div class="col-6 d-flex flex-column flex-wrap align-items-center">
+                <h1 class="lobster-regular mb-3">Your favorite gadgets keep you connected, but at what cost to the planet?</h1>
+                <form action="/electronics" method="post" class="login-form">
+                    <h3 class="my-3"> Uncover the Hidden Carbon Cost of Your Everyday Devices!</h3>
+                    <div class="form-group">
+                        <label class="mb-3" for="device_type">Device<span class="required">*</span></label>
+                        <div class="input-group mb-3">
+                            <div class="custom-select-wrapper mx-3">
+                                <div class="custom-select">Select Device Type</div>
+                                <div class="custom-options">
+                                    <div class="custom-option" data-value="air_conditioner">Air Conditioner</div>
+                                    <div class="custom-option" data-value="laptop">Laptop</div>
+                                    <div class="custom-option" data-value="mobile">Mobile</div>
+                                    <div class="custom-option" data-value="refrigerator">Refrigerator</div>
+                                    <div class="custom-option" data-value="television">Television</div>
+                                    <div class="custom-option" data-value="washing_machine">Washing Machine</div>
+                                    <div class="custom-option" data-value="watch">Watch</div>
+                                </div>
+                                <!-- Hidden select to preserve form functionality -->
+                                <select id="device_type" name="device_type" class="form-select mx-3 d-none" required multiple>
+                                    <option value="" selected disabled>Select Device Type</option>
+                                    <option value="air_conditioner">Air Conditioner</option>
+                                    <option value="laptop">Laptop</option>
+                                    <option value="mobile">Mobile</option>
+                                    <option value="refrigerator">Refrigerator</option>
+                                    <option value="television">Television</option>
+                                    <option value="washing_machine">Washing Machine</option>
+                                    <option value="watch">Watch</option>
+                                </select>
+                            </div>
+                        </div>
+                        <label class="mb-3" for="device_weight">Device Weight(Kg)<span class="required">*</span></label>
+                        <div class="custom-number-input">
+                            <input type="number" class="mx-3 mb-3 rounded-4" name="device_weight" id="device_weight" placeholder="enter the weight of your device in KG" value="" required="" min="0" max="5" step="0.001">
+                        </div>
+                        <label class="mb-3" for="television_size">Television Size(inches)<span class="required">*</span></label>
+                        <div class="input-group mb-3">
+                            <div class="custom-select-wrapper mx-3">
+                                <div class="custom-select">Select Television Size</div>
+                                <div class="custom-options">
+                                    <div class="custom-option" data-value="twentyfour">24"</div>
+                                    <div class="custom-option" data-value="thirtytwo">32"</div>
+                                    <div class="custom-option" data-value="fortythree">43"</div>
+                                    <div class="custom-option" data-value="fiftyfive">55"</div>
+                                    <div class="custom-option" data-value="sixtyfive">65"</div>
+                                    <div class="custom-option" data-value="seventyfive">75"</div>
+                                </div>
+                                <select id="television_size" name="television_size" class="form-select mx-3 d-none">
+                                    <option value="" selected disabled>Select Television Size</option>
+                                    <option value="twentyfour">24"</option>
+                                    <option value="thirtytwo">32"</option>
+                                    <option value="fortythree">43"</option>
+                                    <option value="fiftyfive">55"</option>
+                                    <option value="sixtyfive">65"</option>
+                                    <option value="seventyfive">75"</option>
+                                </select>
+                            </div>
+                        </div>
+                        <label class="mb-3" for="device_country">Device Manafactured Country<span class="required">*</span></label>
+                        <div class="input-group mb-3">
+                            <div class="custom-select-wrapper mx-3">
+                                <div class="custom-select">Select Country</div>
+                                <div class="custom-options">
+                                    <div class="custom-option" data-value="india">India</div>
+                                    <div class="custom-option" data-value="china">China</div>
+                                    <div class="custom-option" data-value="vietnam">Vietnam</div>
+                                    <div class="custom-option" data-value="south_korea">South Korea</div>
+                                    <div class="custom-option" data-value="united_states">United States</div>
+                                    <div class="custom-option" data-value="taiwan">Taiwan</div>
+                                </div>
+                                <select id="device_country" name="device_country" class="form-select mx-3 d-none" required>
+                                    <option value="" selected disabled>Select Country</option>
+                                    <option value="india">India</option>
+                                    <option value="china">China</option>
+                                    <option value="vietnam">Vietnam</option>
+                                    <option value="south_korea">South Korea</option>
+                                    <option value="united_states">United States</option>
+                                    <option value="taiwan">Taiwan</option>
+                                </select>
+                            </div>
+                        </div>
+                        <label class="mb-3" for="usage_duration">Average Usage(per Day in hours)<span>*</span></label>
+                        <div class="custom-number-input">
+                            <input type="number" class="mx-3 mb-3 rounded-4" name="usage_duration" id="usage_duration" placeholder="how much time you use the electronic every day" value="" min="0" max="24" step="0.01" required>
+                        </div>
+                        <label class="mb-3" for="electricity_source">Electricity Source<span class="required">*</span></label>
+                        <div class="input-group mb-3">
+                            <div class="custom-select-wrapper mx-3">
+                                <div class="custom-select">Select Electricity Source</div>
+                                <div class="custom-options">
+                                    <div class="custom-option" data-value="coal">Coal</div>
+                                    <div class="custom-option" data-value="natural_gas">Natural Gas</div>
+                                    <div class="custom-option" data-value="renewable">Solar/Wind/Hydro</div>
+                                    <div class="custom-option" data-value="mix">Mix</div>
+                                </div>
+                                <select id="electricity_source" name="electricity_source" class="form-select mx-3 d-none" required>
+                                    <option value="" selected disabled>Select Electricity Source</option>
+                                    <option value="coal">Coal</option>
+                                    <option value="natural_gas">Natural Gas</option>
+                                    <option value="renewable">Solar/Wind/Hydro</option>
+                                    <option value="mix">Mix</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="submit" class="btn button-primary btn-block btn-lg mb-4 mt-3 mx-3" name="calculate" value="Calculate">
+                    <p>Want to track more activities <a class="nav-link" href="/fashion">click here</a> </p>
+                </form>
+                <!-- Electronics.ejs -->
+                <div class="m-3 p-3">
+                    <!-- Device Information Section -->
+                    <% if(locals.device_type) { %>
+                    <div class="device-info-section">
+                        <h3>Device Information</h3>
+                        <p class="dynamic-text">
+                            <strong>Device Type:</strong> <%= locals.device_type %> 
+                            <% if(locals.device_type === "television" && locals.television_size) { %>
+                                (<%= locals.television_size.replace('twentyfour', '24"').replace('thirtytwo', '32"').replace('fortythree', '43"').replace('fiftyfive', '55"').replace('sixtyfive', '65"').replace('seventyfive', '75"') %>)
+                            <% } %>
+                        </p>
+                        <% if(locals.device_country) { %>
+                        <p class="dynamic-text">
+                            <strong>Manufactured in:</strong> <%= locals.device_country.charAt(0).toUpperCase() + locals.device_country.slice(1) %>
+                        </p>
+                        <% } %>
+                        <% if(locals.usage_duration) { %>
+                        <p class="dynamic-text">
+                            <strong>Daily Usage:</strong> <%= locals.usage_duration %> hours
+                        </p>
+                        <% if(locals.usage_duration > 4) { %>
+                        <p class="dynamic-text alert alert-warning">
+                            <strong>Health Warning:</strong> Extended screen time of <%= locals.usage_duration %> hours per day may cause eye strain and other health issues. Consider reducing your screen time and taking regular breaks to protect your eyesight.
+                        </p>
+                        <% } %>
+                        <% } %>
+                        <% if(locals.electricity_source) { %>
+                        <p class="dynamic-text">
+                            <strong>Electricity Source:</strong> <%= locals.electricity_source.replace('naturalGas', 'Natural Gas').replace('renewable', 'Renewable Energy').replace('coal', 'Coal').replace('mix', 'Mixed Sources') %>
+                        </p>
+                        <% } %>
+                    </div>
+                    <% } %>
+
+                    <!-- Carbon Footprint Breakdown -->
+                    <div class="carbon-footprint-section">
+                        <!-- Materials -->
+                        <% if(locals.device_type) { %>
+                        <div class="manufacturing-section mb-3">
+                            <h4>Materials Emissions</h4>
+                            <p class="dynamic-text alert alert-info">
+                                The <%= locals.device_type %> you use daily is made of many rare earth metals, 
+                                which are non-renewable and because of that process of metals that found limited, your <%= locals.device_type %> will release <strong><%= locals.materialCarbonFootprint[device_type] %> kg CO₂e</strong>  <br>                            </p>
+                        </div>
+                        <% } %>
+                        <!-- Manufacturing -->
+                        <% if(locals.manufacturingCarbonFootprint && locals.totalCarbonFootprint) { %>
+                            <div class="manufacturing-section mb-3">
+                                <h4>Manufacturing Emissions</h4>
+                                <p class="dynamic-text alert alert-info">
+                                    While in the process of <strong>manufacturing</strong> your <%= locals.device_type %> it releases <strong><%= locals.manufacturingCarbonFootprint[device_type] %> kg CO₂e</strong> <br>                                </p>
+                            </div>
+                            <% } %>
+                        
+                        <!-- Transportation -->
+                        <% if(locals.transportationCarbonFootprint && locals.totalCarbonFootprint) { %>
+                        <div class="transportation-section mb-3">
+                            <h4>Transportation Emissions</h4>
+                            <% let transportPercentage = ((locals.transportationCarbonFootprint / locals.totalCarbonFootprint) * 100).toFixed(1); %>
+                            <p class="dynamic-text alert alert-info">
+                                <% if(locals.device_country && locals.device_country !== "india") { %>
+
+                                    Your <%= locals.device_type %> has to travel from the <%= locals.device_country %> it releases <strong><%= locals.transportationCarbonFootprint.toFixed(2) %> kg CO₂e</strong>. <br>
+
+                            <% } else if(locals.device_country && locals.device_country === "india") { %>
+
+                                    Since your <%= locals.device_type %> was manufactured in India, it releases <strong><%= locals.transportationCarbonFootprint.toFixed(2) %> kg CO₂e</strong>.
+
+                            <% } %>
+                            </p>
+                        </div>
+                        <% } %>
+                        
+                        <!-- Usage -->
+                        <% if(locals.usageCarbonFootprint && locals.totalCarbonFootprint && locals.device_type) { %>
+                        <div class="usage-section mb-3">
+                            <h4>Usage Emissions</h4>
+                            <% 
+                                let usagePercentage = ((locals.usageCarbonFootprint / locals.totalCarbonFootprint) * 100).toFixed(1);
+                                let deviceLifespan = locals.device_type === "television" ? locals.lifespanYears["television"] : locals.lifespanYears[locals.device_type];
+                                let dailyUsage = locals.usageCarbonFootprint / (365 * deviceLifespan);
+                            %>
+                            <p class="dynamic-text alert <%= usagePercentage > 50 ? 'alert-warning' : 'alert-info' %>">
+                                As you are using the <%= locals.device_type %> <strong><%= locals.usage_duration %> <%= locals.usage_duration==1? "hour" : "hours" %></strong> per day and using elctricity source of <%= locals.electricity_source %>  
+                                it releasing <strong><%= locals.usageCarbonFootprint.toFixed(2)/locals.totalHoursUsedInLifetime %> kg CO₂e</strong> 
+                            </p>
+                            <% if(locals.electricity_source && locals.electricity_source === "renewable") { %>
+                                <p class="dynamic-text alert alert-success">
+                                    <strong>Great Choice!</strong> Using renewable energy sources significantly reduces your device's carbon footprint during usage.
+                                </p>
+                            <% } else if(locals.electricity_source && locals.electricity_source === "coal") { %>
+                                <p class="dynamic-text alert alert-warning">
+                                    <strong>High Carbon Source:</strong> Coal-based electricity significantly increases your device's carbon footprint. Consider switching to cleaner energy sources if available.
+                                </p>
+                            <% } %>
+                        </div>
+                        <% } %>
+                    </div>
+                    
+                    <!-- Total Summary Section -->
+                    <% if(locals.totalCarbonFootprint && locals.device_type) { %>
+                    <div class="total-summary">
+                        <h3>Total Carbon Footprint</h3>
+                        
+                        <% 
+                            let footprintCategory = "average";
+                            if ((locals.device_type === "laptop" && locals.totalCarbonFootprint < 150) || 
+                                (locals.device_type === "mobile" && locals.totalCarbonFootprint < 40) ||
+                                (locals.device_type === "television" && locals.totalCarbonFootprint < 300) ||
+                                (locals.device_type === "air_conditioner" && locals.totalCarbonFootprint < 700) ||
+                                (locals.device_type === "refrigerator" && locals.totalCarbonFootprint < 1000) ||
+                                (locals.device_type === "washing_machine" && locals.totalCarbonFootprint < 700) ||
+                                (locals.device_type === "watch" && locals.totalCarbonFootprint < 5)) {
+                                footprintCategory = "low";
+                            } else if ((locals.device_type === "laptop" && locals.totalCarbonFootprint > 250) || 
+                                (locals.device_type === "mobile" && locals.totalCarbonFootprint > 60) ||
+                                (locals.device_type === "television" && locals.totalCarbonFootprint > 500) ||
+                                (locals.device_type === "air_conditioner" && locals.totalCarbonFootprint > 1200) ||
+                                (locals.device_type === "refrigerator" && locals.totalCarbonFootprint > 1800) ||
+                                (locals.device_type === "washing_machine" && locals.totalCarbonFootprint > 1200) ||
+                                (locals.device_type === "watch" && locals.totalCarbonFootprint > 10)) {
+                                footprintCategory = "high";
+                            }
+                            
+                            // Simple equivalents
+                            let drivingEquivalent = Math.round(locals.totalCarbonFootprint / 0.12);
+                            let flightsEquivalent = (locals.totalCarbonFootprint / 90).toFixed(1);
+                            let treesEquivalent = Math.ceil(locals.totalCarbonFootprint / 22);
+                        %>
+                        
+                        <% if(footprintCategory === "low") { %>
+                            <p class="dynamic-text alert alert-success">
+                                <strong>Low Carbon Footprint:</strong> Your <%= locals.device_type %>'s total lifetime carbon footprint is <strong><%= locals.totalCarbonFootprint.toFixed(2) %> kg CO₂e</strong>, which is below average for this type of device.
+                            </p>
+                        <% } else if(footprintCategory === "average") { %>
+                            <p class="dynamic-text alert alert-info">
+                                <strong>Average Carbon Footprint:</strong> Your <%= locals.device_type %>'s total lifetime carbon footprint is <strong><%= locals.totalCarbonFootprint.toFixed(2) %> kg CO₂e</strong>, which is typical for this type of device.
+                            </p>
+                        <% } else { %>
+                            <p class="dynamic-text alert alert-warning">
+                                <strong>High Carbon Footprint:</strong> Your <%= locals.device_type %>'s total lifetime carbon footprint is <strong><%= locals.totalCarbonFootprint.toFixed(2) %> kg CO₂e</strong>, which is above average for this type of device.
+                            </p>
+                        <% } %>
+                        
+                        <!-- Carbon Context -->
+                        <div class="carbon-context mt-3">
+                            <h4>What Does This Mean?</h4>
+                            <p class="dynamic-text">
+                                Your device's total carbon footprint is equivalent to:
+                            </p>
+                            <ul class="electronics-ul">
+                                <li>Driving approximately <%= drivingEquivalent %> kilometers in an average gasoline car</li>
+                                <li>About <%= flightsEquivalent %> hours of flying on a commercial aircraft</li>
+                                <li>The amount of carbon <%= treesEquivalent %> trees would absorb in one year</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Reduction Tips -->
+                    <div class="reduction-tips mt-3">
+                        <h4>Tips to Reduce Your Device's Carbon Footprint</h4>
+                        <ul class="electronics-ul">
+                            <% if(locals.usageCarbonFootprint && locals.totalCarbonFootprint && ((locals.usageCarbonFootprint / locals.totalCarbonFootprint) * 100) > 40) { %>
+                                <li>Reduce your daily usage when possible</li>
+                                <li>Switch to renewable energy sources for electricity</li>
+                                <li>Enable power-saving modes and reduce brightness</li>
+                            <% } %>
+                            <li>Extend your device's lifespan through proper maintenance</li>
+                            <li>Choose energy-efficient models when purchasing new devices</li>
+                            <li>Properly recycle your device at end of life</li>
+                            <li>Consider buying refurbished devices instead of new ones</li>
+                            <li>Unplug devices when not in use to reduce phantom power usage</li>
+                        </ul>
+                    </div>
+                    <% } %>
+
+                    
+                    
+                    <!-- Digital Wellbeing Tips -->
+                    <% if(locals.usage_duration && locals.usage_duration > 3) { %>
+                    <div class="digital-wellbeing mt-3">
+                        <h4>Digital Wellbeing Tips</h4>
+                        <p class="dynamic-text">
+                            <strong>Your screen time is <%= locals.usage_duration %> hours per day.</strong> Consider these tips to protect your health:
+                        </p>
+                        <ul class="electronics-ul">
+                            <li>Follow the 20-20-20 rule: Every 20 minutes, look at something 20 feet away for 20 seconds</li>
+                            <li>Adjust screen brightness to match your environment</li>
+                            <li>Use blue light filters, especially in the evening</li>
+                            <li>Take regular breaks and practice stretching</li>
+                            <li>Consider using screen time management apps</li>
+                            <li>Try to reduce overall screen time to under 3 hours per day</li>
+                            <li>Avoid screens at least one hour before bedtime</li>
+                        </ul>
+                    </div>
+
+                    <!-- Weekly Challenge -->
+                    <div class="card mt-3">
+                        <div class="card-body">
+                            <h4 class="card-title">Weekly Challenge</h4>
+                            <% 
+                            const challenges = [
+                                "Reduce your screen time by 30 minutes each day this week",
+                                "Unplug all electronics when not in use for 7 days",
+                                "Set up a power strip for your devices and turn it off at night",
+                                "Adjust your device settings to optimize energy efficiency",
+                                "Try a digital detox for 24 hours this weekend",
+                                "Reduce brightness on all screens by 20% for the week",
+                                "Properly recycle one old electronic device you no longer use"
+                            ];
+                            
+                            // Randomly select a challenge
+                            const randomChallenge = challenges[Math.floor(Math.random() * challenges.length)];
+                            %>
+                            
+                            <p class="dynamic-text">This week's challenge: <strong><%= randomChallenge %></strong></p>
+                            
+                            <p class="dynamic-text">Completing this challenge could help reduce your electronic carbon footprint and improve your digital wellbeing!</p>
+                        </div>
+                    </div>
+
+                    <% } %>
+                </div>
+                                  
+            </div>
+            <div class="undraw-div col-6 position-relative">
+                <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 920.10876 411.95215" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" artist="Katerina Limpitsouni" source="https://undraw.co/">
+                    <path d="M576.47229,654.02393H772.06284c7.72143,0,7.73422-12,0-12H576.47229c-7.72143,0-7.73422,12,0,12Z" transform="translate(-139.94562 -244.02393)" fill="#e6e6e6" />
+                    <path
+                        d="M523.66535,393.25494H328.73176a7.77658,7.77658,0,0,0-7.76706,7.76724v38.72531C330.68844,439.97637,337,448,338.5294,457.74056v35.10668h.73832a.44433.44433,0,0,1,.44307.443v18.6806a.44433.44433,0,0,1-.44307.443h-.73832V625.32342c0,2.48077-.02488,7.00673-.02488,7.00673H523.66535a7.77669,7.77669,0,0,0,7.76723-7.76719V401.02218A7.77674,7.77674,0,0,0,523.66535,393.25494Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#6c63ff"
+                    />
+                    <path d="M885.84519,265.83414V477.73451H544.91447V384.43929a15.9929,15.9929,0,0,0-15.97754-15.97744H464.998V265.83414Z" transform="translate(-139.94562 -244.02393)" fill="#6c63ff" />
+                    <path
+                        d="M906.895,507.60731H545.29517v-1.47665H905.4183V256.57552a11.08751,11.08751,0,0,0-11.07494-11.07494H452.0844a11.08751,11.08751,0,0,0-11.07493,11.07494V367.50509h-1.47666V256.57552a12.56574,12.56574,0,0,1,12.55159-12.55159h442.259A12.56573,12.56573,0,0,1,906.895,256.57552Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#3f3d56"
+                    />
+                    <path
+                        d="M872.63242,552.64537H545.29517v-1.47666H872.63242A32.82279,32.82279,0,0,0,905.4183,518.383V507.60731H545.29517v-1.47665H906.895V518.383A34.30125,34.30125,0,0,1,872.63242,552.64537Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#3f3d56"
+                    />
+                    <path
+                        d="M775.48478,625.00174c-18.24788-17.52212-30.252-40.38444-34.11085-72.35637H606.8847c-1.36825,29.91173-13.296,52.34479-34.8127,72.2775l-2.27343.07914c22.19931-20.11831,34.42669-42.71583,35.641-73.12453l.0283-.70877h137.2192l.07607.65289c3.78995,32.51355,16.04535,55.52328,34.74289,73.06176Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#3f3d56"
+                    />
+                    <path
+                        d="M528.58,655.54815H321.40678v-1.47666H528.58a15.995,15.995,0,0,0,15.97681-15.97682V384.77831A15.99478,15.99478,0,0,0,528.58,368.8015H321.40678a15.99476,15.99476,0,0,0-15.97672,15.97681v54.66734H303.9534V384.77831a17.47323,17.47323,0,0,1,17.45338-17.45347H528.58a17.47324,17.47324,0,0,1,17.45347,17.45347V638.09467A17.47325,17.47325,0,0,1,528.58,655.54815Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#3f3d56"
+                    />
+                    <path
+                        d="M424.99336,386.00664A5.00664,5.00664,0,1,1,430,380.99986,5.01247,5.01247,0,0,1,424.99336,386.00664Zm0-8.856a3.84938,3.84938,0,1,0,3.84938,3.84924A3.85374,3.85374,0,0,0,424.99336,377.15062Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#3f3d56"
+                    />
+                    <path
+                        d="M424.99336,649.88845a6.38845,6.38845,0,1,1,6.38846-6.38863A6.39589,6.39589,0,0,1,424.99336,649.88845Zm0-11.30025a4.9118,4.9118,0,1,0,4.9118,4.91162A4.91736,4.91736,0,0,0,424.99336,638.5882Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#3f3d56"
+                    />
+                    <path
+                        d="M319.32627,655.97607h-68.58A19.49526,19.49526,0,0,1,231.273,636.50265V458.91871a19.49517,19.49517,0,0,1,19.47315-19.47306h68.58022a19.49512,19.49512,0,0,1,19.47315,19.47306v31.7795a1.923,1.923,0,0,1,1.18167,1.77228l-.00009,20.67825a1.92291,1.92291,0,0,1-1.18158,1.77228V636.503A19.49531,19.49531,0,0,1,319.32627,655.97607ZM250.74614,440.9223a18.017,18.017,0,0,0-17.9965,17.99641V636.50265a18.017,18.017,0,0,0,17.99659,17.99677h68.58A18.01708,18.01708,0,0,0,337.32285,636.503V513.59181h.73833a.44357.44357,0,0,0,.44325-.44307l.00009-20.67825a.444.444,0,0,0-.44334-.44343h-.73833V458.91871a18.017,18.017,0,0,0-17.99649-17.99641Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#3f3d56"
+                    />
+                    <path
+                        d="M320.08225,445.05807h-8.952a6.64707,6.64707,0,0,1-6.15429,9.1575H265.68732a6.64709,6.64709,0,0,1-6.15429-9.15752h-8.36116a13.991,13.991,0,0,0-13.991,13.99095V636.37252a13.991,13.991,0,0,0,13.991,13.991h68.9104a13.991,13.991,0,0,0,13.991-13.991h0V459.049A13.991,13.991,0,0,0,320.08225,445.05807Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#6c63ff"
+                    />
+                    <path d="M1059.17526,655.6871H140.82474a.87912.87912,0,1,1,0-1.75823h918.35052a.87912.87912,0,1,1,0,1.75823Z" transform="translate(-139.94562 -244.02393)" fill="#3f3d56" />
+                    <path
+                        d="M775.94091,655.27308H571.42365a15.50491,15.50491,0,1,1,0-31.00981H775.94091a15.50491,15.50491,0,0,1,0,31.00981ZM571.42365,625.73992a14.02825,14.02825,0,0,0,0,28.0565H775.94091a14.02825,14.02825,0,0,0,0-28.0565Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#3f3d56"
+                    />
+                    <polygon points="784.495 293.196 790.223 305.172 839.14 288.778 830.686 271.103 784.495 293.196" fill="#ffb8b8" />
+                    <path
+                        d="M907.50437,547.25409h41.721a0,0,0,0,1,0,0v16.1195a0,0,0,0,1,0,0H922.39123a14.88686,14.88686,0,0,1-14.88686-14.88686v-1.23264A0,0,0,0,1,907.50437,547.25409Z"
+                        transform="translate(688.03055 1388.39573) rotate(-115.5616)"
+                        fill="#2f2e41"
+                    />
+                    <polygon points="772.964 400.141 786.231 399.693 786.789 348.049 771.237 348.967 772.964 400.141" fill="#ffb8b8" />
+                    <path
+                        d="M910.19853,639.76179h41.721a0,0,0,0,1,0,0v16.1195a0,0,0,0,1,0,0H925.08538a14.88686,14.88686,0,0,1-14.88686-14.88686v-1.23264A0,0,0,0,1,910.19853,639.76179Z"
+                        transform="translate(1722.17248 1051.61914) rotate(180)"
+                        fill="#2f2e41"
+                    />
+                    <path
+                        d="M914.00089,636.40674a4.974,4.974,0,0,1-4.83032-3.78613c-7.26782-29.20118-34.31128-176.333-10.397-205.23l.20849-.252.31641-.08008c1.67895-.4248,33.325-10.22265,51.8938,5.0708l.21728.17872,10.33423,29.915,27.85864,41.3545a20.40321,20.40321,0,0,1-6.033,28.65381l-36.58227,23.08544a5.00875,5.00875,0,0,1-5.75293-.40527,5.06054,5.06054,0,0,1-1.50025-2.0918l-7.688-19.21972a5.02952,5.02952,0,0,1,2.40649-6.3291l17.1394-8.56983a3.67422,3.67422,0,0,0,1.83008-2.5039,2.95853,2.95853,0,0,0-1.029-2.543l-19.89575-17.15137a2.99979,2.99979,0,0,0-4.95654,2.38525l4.93212,130.20264a5.00239,5.00239,0,0,1-4.21679,5.12793L914.8,636.34326A5.04875,5.04875,0,0,1,914.00089,636.40674Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#2f2e41"
+                    />
+                    <path
+                        d="M948.32194,437.43652q-.1692,0-.3396-.01269l-49.616-3.67529a4.49311,4.49311,0,0,1-3.91406-5.97022A47.09244,47.09244,0,0,0,895.52823,400.46c-3.23169-12.7417-3.30786-36.4331-3.06591-49.4209a8.75319,8.75319,0,0,1,8.28125-8.522l.00024-.01758,1,.01221c8.08252.11328,22.91553.68994,35.05322,3.21533a18.38913,18.38913,0,0,1,14.65918,17.69971c.2749,12.0581.31543,28.37939-1.053,37.65722-1.15429,7.82715.978,22.8584,2.35157,31.12159a4.49779,4.49779,0,0,1-4.43286,5.23095Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#3f3d56"
+                    />
+                    <path d="M966.03451,484.73417a10.02474,10.02474,0,0,1-3.81052-14.892L939.3082,371.02393H956.633l20.22438,96.87052a10.07912,10.07912,0,0,1-10.82286,16.83972Z" transform="translate(-139.94562 -244.02393)" fill="#ffb8b8" />
+                    <path
+                        d="M857.50412,381.72872l27.43545-25.95245,10.33581,14.47014L869.43585,392.9852,903.323,419.89553c.24477-.01653.48853-.03722.73784-.03722a10.85257,10.85257,0,1,1-10.74561,12.296l-.107.107-35.2694-30.56682A13.47074,13.47074,0,0,1,857.50412,381.72872Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#ffb8b8"
+                    />
+                    <path
+                        d="M941.1337,377.3559a4.47022,4.47022,0,0,1-4.05249-2.55371,52.813,52.813,0,0,1-4.46777-14.57031c-1.18994-8.24414,4.54248-13.14844,10.37207-14.2168,5.67065-1.03955,12.57764,1.45361,14.34326,9.38281a20.4515,20.4515,0,0,1,.34229,2.03223c.70678,6.01074,1.37207,10.68555,1.97729,13.89551a4.49484,4.49484,0,0,1-4.19849,5.32031l-14.08618.7041Q941.24833,377.35591,941.1337,377.3559Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#3f3d56"
+                    />
+                    <circle cx="781.54395" cy="59.98149" r="30" fill="#2f2e41" />
+                    <circle cx="781.72505" cy="67.76889" r="24.56103" fill="#ffb8b8" />
+                    <path
+                        d="M878.07755,365.40288a4.47023,4.47023,0,0,1-1.26223-4.62071,52.813,52.813,0,0,1,6.55053-13.76029c4.69282-6.88181,12.23248-6.62434,17.25206-3.47326,4.88294,3.06494,8.2905,9.56962,4.23488,16.6082a20.45263,20.45263,0,0,1-1.12072,1.72948c-3.54,4.90884-6.20806,8.80474-7.93065,11.58013a4.49483,4.49483,0,0,1-6.68988,1.08563l-10.86048-8.99812Q878.16205,365.48032,878.07755,365.40288Z"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#3f3d56"
+                    />
+                    <path
+                        d="M915.66229,277.21285c-6.03677-3.602-7.34375-12.57182-3.74723-18.61186s10.86483-9.19077,17.89148-9.39843c10.037-.29663,19.7303,4.70092,26.75606,11.875s11.66158,16.35735,15.19438,25.75674,6.06848,19.148,9.54978,28.5666c1.78642,4.8331,3.98607,9.79571,8.07262,12.93423s10.58267,3.70466,14.0761-.083c-.01315,6.0611-4.6599,11.57084-10.42318,13.44744s-12.28286.45949-17.33524-2.88871c-8.76483-5.80843-12.99675-16.41134-15.41565-26.64409s-3.61026-20.9553-8.47365-30.27773c-2.015-3.86257-4.77616-7.53174-8.66146-9.50262s-9.06133-1.84146-12.18669,1.19368c-1.44761,1.40582-2.385,3.32275-4.02776,4.49463a8.04651,8.04651,0,0,1-7.03634.73265,23.801,23.801,0,0,1-6.36213-3.59"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#2f2e41"
+                    />
+                    <path
+                        d="M896.02042,295.19761a29.38292,29.38292,0,0,0,42.12117,5.2576c2.3848-1.94028,4.5998-4.61419,4.45022-7.68494-.15322-3.14529-2.72407-5.61565-5.349-7.35527a34.48446,34.48446,0,0,0-23.40409-5.3776c-4.675.62823-9.36382,2.33216-12.67459,5.69216s-4.96042,8.58574-3.25265,12.98281"
+                        transform="translate(-139.94562 -244.02393)"
+                        fill="#2f2e41"
+                    />
+                </svg>
+                
+                
+            </div>
+            </div>
+        </main>
+<%- include("partials/footer.ejs") %>

@@ -1,0 +1,90 @@
+<%- include("partials/header.ejs") %>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card rounded-2">
+                    <div id="card-header" class="card-header">
+                        <h3 class="text-center">Email Verification</h3>
+                    </div>
+                    <div id="card-body" class="card-body">
+                        <% if (locals.error) { %>
+                            <div id="error-alert" class="alert alert-danger">
+                                <%= error %>
+                            </div>
+                            <script>
+                                setTimeout(() => {
+                                    document.getElementById('error-alert').style.display = 'none';
+                                }, 3000);
+                            </script>
+                        <% } %>
+                        
+                        <% if (locals.message) { %>
+                            <div id="message-alert" class="alert alert-info">
+                                <%= message %>
+                            </div>
+                            <script>
+                                setTimeout(() => {
+                                    document.getElementById('message-alert').style.display = 'none';
+                                }, 3000);
+                            </script>
+                        <% } %>
+                        
+                        <p class="mb-4">We've sent a verification code to <strong><%= email %></strong>. Please enter the 6-digit code below:</p>
+                        
+                        <form action="/verify-otp" method="POST">
+                            <div class="mb-4">
+                                <div class="otp-container d-flex justify-content-center gap-2">
+                                    <input type="text" name="otp" class="form-control form-control-lg text-center" 
+                                        maxlength="6" minlength="6" required pattern="[0-9]{6}" 
+                                        placeholder="Enter 6-digit code">
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn button-primary btn-lg">Verify Email</button>
+                            </div>
+                        </form>
+                        <div class="d-flex flex-column align-items-center justify-content-center">
+                            <p class="mt-4">
+                                Didn't receive the code? 
+                                <form action="/resend-otp" method="POST" class="d-inline">
+                                    <button id="otp-resend" type="submit" class="btn btn-link p-0">Resend OTP</button>
+                                </form>
+                            </p>
+                        </div>
+                        
+                        <div class="text-center mt-2">
+                            <span id="timer"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Countdown timer for OTP expiry (10 minutes)
+        const countdownTime = 10 * 60; // 10 minutes in seconds
+        let timeLeft = countdownTime;
+        
+        const timerElement = document.getElementById('timer');
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            
+            timerElement.textContent = `OTP expires in: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            
+            if (timeLeft <= 0) {
+                timerElement.textContent = 'OTP expired. Please request a new one.';
+                clearInterval(timerInterval);
+            } else {
+                timeLeft--;
+            }
+        }
+        
+        // Update the timer immediately and then every second
+        updateTimer();
+        const timerInterval = setInterval(updateTimer, 1000);
+    </script>
+<%- include("partials/footer.ejs") %>

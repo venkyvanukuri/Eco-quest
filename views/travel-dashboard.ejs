@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Carbon Footprint Dashboard</title>
+    <!-- Include Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+            margin: 10px 0;
+        }
+        .chart-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+        }
+        .chart-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            height: 400px;
+        }
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .filter-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .filter-label {
+            font-weight: bold;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            font-size: 18px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header') %>
+
+    <div class="dashboard-container">
+        <h1>Travel Carbon Footprint Dashboard</h1>
+
+        <% if (locals.error) { %>
+            <div class="alert alert-danger"><%= error %></div>
+        <% } %>
+
+        <% if (!locals.error && locals.entriesCount > 0) { %>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Total Entries</h3>
+                    <div class="stat-value"><%= entriesCount %></div>
+                    <p>travel records</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Emissions</h3>
+                    <div class="stat-value"><%= totalEmissions %></div>
+                    <p>kg CO₂</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Average Emissions</h3>
+                    <div class="stat-value"><%= averageEmissions %></div>
+                    <p>kg CO₂ per entry</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Distance</h3>
+                    <div class="stat-value"><%= totalDistance %></div>
+                    <p>kilometers</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Average Distance</h3>
+                    <div class="stat-value"><%= averageDistance %></div>
+                    <p>km per entry</p>
+                </div>
+            </div>
+
+            <div class="filter-controls">
+                <div class="filter-control">
+                    <span class="filter-label">Time Period:</span>
+                    <select id="timeFilterSelect" onchange="updateCharts()">
+                        <option value="all">All Time</option>
+                        <option value="month">Last Month</option>
+                        <option value="quarter">Last Quarter</option>
+                        <option value="year">Last Year</option>
+                    </select>
+                </div>
+                <div class="filter-control">
+                    <span class="filter-label">Transport Type:</span>
+                    <select id="transportTypeSelect" onchange="updateCharts()">
+                        <option value="all">All Types</option>
+                        <option value="personal_transport">Personal Transport</option>
+                        <option value="public_transport">Public Transport</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Emissions Over Time</h3>
+                    <canvas id="emissionsChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Transport Type Distribution</h3>
+                    <canvas id="transportTypeChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Emissions by Transport Type</h3>
+                    <canvas id="emissionsByTypeChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Emissions by Fuel Type</h3>
+                    <canvas id="fuelTypeChart"></canvas>
+                </div>
+            </div>
+
+        <% } else if (!locals.error) { %>
+            <div class="no-data">
+                <p>You haven't logged any travel data yet. Start logging your trips to see your carbon footprint!</p>
+                <a href="/travel" class="btn btn-primary">Add Travel Entry</a>
+            </div>
+        <% } %>
+    </div>
+
+    <script>
+        // Parse the data from server
+        const travelData = JSON.parse('<%= travelData %>');
+        const transportTypeCounts = JSON.parse('<%= transportTypeCounts %>');
+        const emissionsByTransportType = JSON.parse('<%= emissionsByTransportType %>');
+        const emissionsByFuelType = JSON.parse('<%= emissionsByFuelType %>');
+        
+        // Chart instances
+        let emissionsChart;
+        let transportTypeChart;
+        let emissionsByTypeChart;
+        let fuelTypeChart;
+        
+        // Function to format dates
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+        
+        // Function to filter data based on time period
+        function filterDataByTime(data, period) {
+            if (period === 'all') return data;
+            
+            const now = new Date();
+            let cutoffDate;
+            
+            switch(period) {
+                case 'month':
+                    cutoffDate = new Date(now.setMonth(now.getMonth() - 1));
+                    break;
+                case 'quarter':
+                    cutoffDate = new Date(now.setMonth(now.getMonth() - 3));
+                    break;
+                case 'year':
+                    cutoffDate = new Date(now.setFullYear(now.getFullYear() - 1));
+                    break;
+                default:
+                    return data;
+            }
+            
+            return data.filter(entry => new Date(entry.submission_date) >= cutoffDate);
+        }
+        
+        // Function to filter data based on transport type
+        function filterDataByTransportType(data, type) {
+            if (type === 'all') return data;
+            return data.filter(entry => entry.transport_type === type);
+        }
+        
+        // Function to group data by date and calculate total emissions
+        function groupDataByDate(data) {
+            const groupedData = {};
+            
+            data.forEach(entry => {
+                const date = formatDate(entry.submission_date);
+                if (!groupedData[date]) {
+                    groupedData[date] = 0;
+                }
+                groupedData[date] += parseFloat(entry.total_cf);
+            });
+            
+            return {
+                labels: Object.keys(groupedData),
+                values: Object.values(groupedData)
+            };
+        }
+        
+        // Function to update all charts based on filters
+        function updateCharts() {
+            const timePeriod = document.getElementById('timeFilterSelect').value;
+            const transportType = document.getElementById('transportTypeSelect').value;
+            
+            // Apply filters
+            let filteredData = filterDataByTime(travelData, timePeriod);
+            filteredData = filterDataByTransportType(filteredData, transportType);
+            
+            // Update emissions over time chart
+            updateEmissionsChart(filteredData);
+            
+            // Update other charts
+            updateTransportTypeChart(filteredData);
+            updateEmissionsByTypeChart(filteredData);
+            updateFuelTypeChart(filteredData);
+        }
+        
+        // Function to initialize emissions over time chart
+        function initEmissionsChart(data) {
+            const ctx = document.getElementById('emissionsChart').getContext('2d');
+            const groupedData = groupDataByDate(data);
+            
+            emissionsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: groupedData.labels,
+                    datasets: [{
+                        label: 'Emissions (kg CO₂)',
+                        data: groupedData.values,
+                        backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'kg CO₂'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Function to update emissions chart with new data
+        function updateEmissionsChart(data) {
+            const groupedData = groupDataByDate(data);
+            
+            emissionsChart.data.labels = groupedData.labels;
+            emissionsChart.data.datasets[0].data = groupedData.values;
+            emissionsChart.update();
+        }
+        
+        // Function to initialize transport type distribution chart
+        function initTransportTypeChart(data) {
+            const ctx = document.getElementById('transportTypeChart').getContext('2d');
+            
+            // Count transport types
+            const counts = { personal_transport: 0, public_transport: 0 };
+            data.forEach(entry => {
+                counts[entry.transport_type]++;
+            });
+            
+            transportTypeChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Personal Transport', 'Public Transport'],
+                    datasets: [{
+                        data: [counts.personal_transport, counts.public_transport],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Function to update transport type chart
+        function updateTransportTypeChart(data) {
+            // Count transport types
+            const counts = { personal_transport: 0, public_transport: 0 };
+            data.forEach(entry => {
+                counts[entry.transport_type]++;
+            });
+            
+            transportTypeChart.data.datasets[0].data = [
+                counts.personal_transport,
+                counts.public_transport
+            ];
+            transportTypeChart.update();
+        }
+        
+        // Function to initialize emissions by transport type chart
+        function initEmissionsByTypeChart(data) {
+            const ctx = document.getElementById('emissionsByTypeChart').getContext('2d');
+            
+            // Sum emissions by transport type
+            const emissions = { personal_transport: 0, public_transport: 0 };
+            data.forEach(entry => {
+                emissions[entry.transport_type] += parseFloat(entry.total_cf);
+            });
+            
+            emissionsByTypeChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Personal Transport', 'Public Transport'],
+                    datasets: [{
+                        label: 'Total Emissions (kg CO₂)',
+                        data: [emissions.personal_transport, emissions.public_transport],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'kg CO₂'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Function to update emissions by type chart
+        function updateEmissionsByTypeChart(data) {
+            // Sum emissions by transport type
+            const emissions = { personal_transport: 0, public_transport: 0 };
+            data.forEach(entry => {
+                emissions[entry.transport_type] += parseFloat(entry.total_cf);
+            });
+            
+            emissionsByTypeChart.data.datasets[0].data = [
+                emissions.personal_transport,
+                emissions.public_transport
+            ];
+            emissionsByTypeChart.update();
+        }
+        
+        // Function to initialize fuel type chart
+        function initFuelTypeChart(data) {
+            const ctx = document.getElementById('fuelTypeChart').getContext('2d');
+            
+            // Sum emissions by fuel type
+            const fuelTypes = {};
+            const colors = [
+                'rgba(255, 99, 132, 0.7)',
+                'rgba(54, 162, 235, 0.7)',
+                'rgba(255, 206, 86, 0.7)',
+                'rgba(75, 192, 192, 0.7)',
+                'rgba(153, 102, 255, 0.7)'
+            ];
+            
+            data.forEach(entry => {
+                const fuelType = entry.engine_type || entry.bus_type || 'unknown';
+                if (!fuelTypes[fuelType]) {
+                    fuelTypes[fuelType] = 0;
+                }
+                fuelTypes[fuelType] += parseFloat(entry.total_cf);
+            });
+            
+            const fuelTypeLabels = Object.keys(fuelTypes);
+            const fuelTypeValues = Object.values(fuelTypes);
+            const backgroundColors = colors.slice(0, fuelTypeLabels.length);
+            
+            fuelTypeChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: fuelTypeLabels,
+                    datasets: [{
+                        data: fuelTypeValues,
+                        backgroundColor: backgroundColors,
+                        borderColor: backgroundColors.map(color => color.replace('0.7', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Function to update fuel type chart
+        function updateFuelTypeChart(data) {
+            // Sum emissions by fuel type
+            const fuelTypes = {};
+            const colors = [
+                'rgba(255, 99, 132, 0.7)',
+                'rgba(54, 162, 235, 0.7)',
+                'rgba(255, 206, 86, 0.7)',
+                'rgba(75, 192, 192, 0.7)',
+                'rgba(153, 102, 255, 0.7)'
+            ];
+            
+            data.forEach(entry => {
+                const fuelType = entry.engine_type || entry.bus_type || 'unknown';
+                if (!fuelTypes[fuelType]) {
+                    fuelTypes[fuelType] = 0;
+                }
+                fuelTypes[fuelType] += parseFloat(entry.total_cf);
+            });
+            
+            const fuelTypeLabels = Object.keys(fuelTypes);
+            const fuelTypeValues = Object.values(fuelTypes);
+            const backgroundColors = colors.slice(0, fuelTypeLabels.length);
+            
+            // Update chart data
+            fuelTypeChart.data.labels = fuelTypeLabels;
+            fuelTypeChart.data.datasets[0].data = fuelTypeValues;
+            fuelTypeChart.data.datasets[0].backgroundColor = backgroundColors;
+            fuelTypeChart.data.datasets[0].borderColor = backgroundColors.map(color => color.replace('0.7', '1'));
+            
+            fuelTypeChart.update();
+        }
+        
+        // Initialize charts when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            if (travelData && travelData.length > 0) {
+                initEmissionsChart(travelData);
+                initTransportTypeChart(travelData);
+                initEmissionsByTypeChart(travelData);
+                initFuelTypeChart(travelData);
+            }
+        });
+        
+        // Add date range selector functionality
+        document.getElementById('timeFilterSelect').addEventListener('change', updateCharts);
+        document.getElementById('transportTypeSelect').addEventListener('change', updateCharts);
+        
+        // Add export functionality
+        function exportToCsv() {
+            const timePeriod = document.getElementById('timeFilterSelect').value;
+            const transportType = document.getElementById('transportTypeSelect').value;
+            
+            // Apply filters
+            let filteredData = filterDataByTime(travelData, timePeriod);
+            filteredData = filterDataByTransportType(filteredData, transportType);
+            
+            // Create CSV content
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Date,Transport Type,Vehicle Type,Engine Type,Distance (km),Emissions (kg CO₂)\n";
+            
+            filteredData.forEach(entry => {
+                const distance = entry.personal_distance_travelled || entry.public_distance_travelled || 0;
+                const row = [
+                    formatDate(entry.submission_date),
+                    entry.transport_type,
+                    entry.vehicle_type || '',
+                    entry.engine_type || entry.bus_type || '',
+                    distance,
+                    entry.total_cf
+                ].join(',');
+                csvContent += row + '\n';
+            });
+            
+            // Create download link
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "travel_carbon_footprint_data.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Add trend analysis functionality
+        function analyzeTrends() {
+            const timePeriod = document.getElementById('timeFilterSelect').value;
+            
+            // Apply time filter
+            let filteredData = filterDataByTime(travelData, timePeriod);
+            
+            // Group data by month
+            const monthlyData = {};
+            
+            filteredData.forEach(entry => {
+                const date = new Date(entry.submission_date);
+                const monthYear = `${date.getFullYear()}-${date.getMonth() + 1}`;
+                
+                if (!monthlyData[monthYear]) {
+                    monthlyData[monthYear] = {
+                        emissions: 0,
+                        count: 0
+                    };
+                }
+                
+                monthlyData[monthYear].emissions += parseFloat(entry.total_cf);
+                monthlyData[monthYear].count++;
+            });
+            
+            // Calculate month-over-month change
+            const sortedMonths = Object.keys(monthlyData).sort();
+            let trend = 'stable';
+            let percentChange = 0;
+            
+            if (sortedMonths.length >= 2) {
+                const currentMonth = sortedMonths[sortedMonths.length - 1];
+                const previousMonth = sortedMonths[sortedMonths.length - 2];
+                
+                const currentAvg = monthlyData[currentMonth].emissions / monthlyData[currentMonth].count;
+                const previousAvg = monthlyData[previousMonth].emissions / monthlyData[previousMonth].count;
+                
+                percentChange = ((currentAvg - previousAvg) / previousAvg) * 100;
+                
+                if (percentChange < -5) {
+                    trend = 'decreasing';
+                } else if (percentChange > 5) {
+                    trend = 'increasing';
+                }
+            }
+            
+            // Display trend analysis
+            const trendElement = document.getElementById('trendAnalysis');
+            if (trendElement) {
+                let message = 'Your carbon footprint is ';
+                let color = '';
+                
+                switch (trend) {
+                    case 'decreasing':
+                        message += `decreasing by ${Math.abs(percentChange).toFixed(1)}% compared to last month. Great job!`;
+                        color = 'text-success';
+                        break;
+                    case 'increasing':
+                        message += `increasing by ${percentChange.toFixed(1)}% compared to last month. Consider more sustainable options.`;
+                        color = 'text-danger';
+                        break;
+                    default:
+                        message += 'stable compared to last month.';
+                        color = 'text-warning';
+                }
+                
+                trendElement.innerHTML = `<span class="${color}">${message}</span>`;
+            }
+        }
+    </script>
+    
+    <div class="dashboard-container mt-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3>Analysis and Actions</h3>
+                <div>
+                    <button onclick="exportToCsv()" class="btn btn-outline-primary me-2">Export Data</button>
+                    <button onclick="analyzeTrends()" class="btn btn-outline-success">Analyze Trends</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="trendAnalysis" class="mb-3">
+                    <!-- Trend analysis will be displayed here -->
+                </div>
+                <h4>Tips to Reduce Your Carbon Footprint:</h4>
+                <ul>
+                    <li>Consider carpooling or using public transportation more frequently</li>
+                    <li>For short distances, try walking or cycling</li>
+                    <li>If possible, switch to electric or hybrid vehicles</li>
+                    <li>Combine multiple errands into a single trip</li>
+                    <li>Maintain your vehicle properly for optimal fuel efficiency</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <%- include('partials/footer') %>
+</body>
+</html>

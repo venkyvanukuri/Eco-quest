@@ -1,0 +1,440 @@
+<%- include("partials/header.ejs") %>
+        <main class="form-signin w-100 m-auto">
+            <% if (locals.error) { %>
+                <div class="d-flex flex-row justify-content-center align-items-center alert alert-danger mb-4 error-alert">
+                    <%= error %>
+                </div>
+            <% } %>
+            <div class="d-flex flex-row flex-wrap p-4">
+            <div class="col-6 d-flex flex-column flex-wrap align-items-center">
+                <h1 class="lobster-regular mb-3">Your daily water usage keeps you refreshed, but have you ever considered its hidden carbon footprint?</h1>
+                <form action="/water" method="post" class="login-form">
+                    <h3 class="my-3">Calculate the Carbon Waves Made by Your Water Habits!</h3>
+                    <div class="form-group">
+                        <label class="mb-3" for="glasses_count">Drinking<span class="required">*</span></label>
+                        <div class="custom-number-input">
+                            <input type="number" class="mx-3 mb-3 rounded-4" name="glasses_count" id="glasses_count" placeholder="how many glasses of water you drink daily" value="" required="" min="1" max="20" step="0.1">
+                        </div>
+                        <label class="mb-3" for="meals_count">Cooking<span class="required">*</span></label>
+                        <div class="custom-number-input">
+                            <input type="number" class="mx-3 mb-3 rounded-4" name="meals_count" id="meals_count" placeholder="how many meals do you cook per day" value="" min="1" max="3" step="1">
+                        </div>
+                        <label class="mb-3" for="drinking_water_source">Potable Water Source<span class="required">*</span></label>
+                        <div class="input-group mb-3">
+                            <div class="custom-select-wrapper mx-3">
+                                <div class="custom-select">Select Drinking and Cooking Water Source</div>
+                                <div class="custom-options">
+                                    <div class="custom-option" data-value="municipal_tap_water">Municipal Tap Water</div>
+                                    <div class="custom-option" data-value="electronic_water_filter">Electronic Water Filter</div>
+                                    <div class="custom-option" data-value="manual_water_filter">Manual Water Filter</div>
+                                    <div class="custom-option" data-value="boiling_water">Boiling Water</div>
+                                </div>
+                                <!-- Hidden select to preserve form functionality -->
+                                <select id="drinking_water_source" name="drinking_water_source" class="form-select mx-3 d-none" required>
+                                    <option value="" selected disabled>Select Drinking and Cooking Water Source</option>
+                                    <option value="municipal_tap_water">Municipal Tap Water</option>
+                                    <option value="electronic_water_filter">Electronic Water Filter</option>
+                                    <option value="manual_water_filter">Manual Water Filter</option>
+                                    <option value="boiling_water">Boiling Water</option>
+                                </select>
+                            </div>
+                        </div>
+                        <label class="mb-3" for="bath_count">Bath<span class="required">*</span></label>
+                        <div class="custom-number-input">
+                            <input type="number" class="mx-3 mb-3 rounded-4" name="bath_count" id="bath_count" placeholder="how many times you bath in a day" value="" required="" min="1" max="3" step="1">
+                        </div>
+                        <label class="mb-3" for="washroom_count">Washroom<span class="required">*</span></label>
+                        <div class="custom-number-input">
+                            <input type="number" class="mx-3 mb-3 rounded-4" name="washroom_count" id="washroom_count" placeholder="how many times you go to toilet" value="" required="" min="1" max="10" step="1">
+                        </div>
+                        <label class="mb-3" for="outfits_count">Laundary<span class="required">*</span></label>
+                        <div class="custom-number-input">
+                            <input type="number" class="mx-3 mb-3 rounded-4" name="outfits_count" id="outfits_count" placeholder="how many outfits you will change in a day" value="" required="" min="1" max="4" step="1">
+                        </div>
+                        <label class="mb-3" for="bathing_water_source">Grey Water Source<span class="required">*</span></label>
+                        <div class="input-group mb-3">
+                            <div class="custom-select-wrapper mx-3">
+                                <div class="custom-select">Select Bathing and Others Water Source</div>
+                                <div class="custom-options">
+                                    <div class="custom-option" data-value="ground_water">Ground Water</div>
+                                    <div class="custom-option" data-value="municipal_water">Municipal Water</div>
+                                    <div class="custom-option" data-value="desalinated_water">Desalinated Water</div>
+                                    <div class="custom-option" data-value="municipal_and_ground_water">Municipal and Ground water</div>
+                                </div>
+                                <select id="bathing_water_source" name="bathing_water_source" class="form-select mx-3 d-none">
+                                    <option value="" selected disabled>Select Bathing and Others Water Source</option>
+                                    <option value="ground_water">Ground Water</option>
+                                    <option value="municipal_water">Municipal Water</option>
+                                    <option value="desalinated_water">Desalinated Water</option>
+                                    <option value="municipal_and_ground_water">Municipal and Ground water</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    <input type="submit" class="btn button-primary btn-block btn-lg mb-4 mt-3 mx-3" name="calculate" value="Calculate">
+                    <p>Want to track more activities <a class="nav-link" href="/electronics">click here</a> </p>
+                </form>
+                <!-- Water.ejs -->
+                <div class="m-3 p-3">
+                    <!-- Drinking Water Section -->
+                    <% if(locals.drinkingWaterConsumption != null){ %>
+                        <div class="drinking-water-section">
+                            <h3>Drinking Water Analysis</h3>
+                            
+                            <% 
+                            // Define recommended drinking water values
+                            const minDrinkingWater = 2.5; // Minimum recommended drinking water (liters)
+                            const maxDrinkingWater = 4.0; // Maximum recommended drinking water (liters)
+                            %>
+                            
+                            <% if(drinkingWaterConsumption < minDrinkingWater){ %>
+                                <p class="dynamic-text alert alert-warning">
+                                    <strong>Hydration Alert:</strong> Your drinking water intake of <strong><%=drinkingWaterConsumption.toFixed(2)%> liters</strong> is below the recommended amount of 2.5 liters. Consider increasing your water intake to ensure proper hydration and optimal bodily functions.
+                                </p>
+                            <% } else if(drinkingWaterConsumption >= minDrinkingWater && drinkingWaterConsumption <= maxDrinkingWater){ %>
+                                <p class="dynamic-text alert alert-success">
+                                    <strong>Great job!</strong> Your drinking water intake of <strong><%=drinkingWaterConsumption.toFixed(2)%> liters</strong> is well within the recommended range. You're maintaining proper hydration, which benefits your overall health.
+                                </p>
+                            <% } else { %>
+                                <p class="dynamic-text alert alert-warning">
+                                    <strong>Excessive Water Intake:</strong> Your drinking water intake of <strong><%=drinkingWaterConsumption.toFixed(2)%> liters</strong> exceeds the general recommendation of 4 liters. While staying hydrated is important, excessive water intake can potentially lead to hyponatremia (low sodium levels).
+                                </p>
+                            <% } %>
+                            
+                            <% if(drinking_water_source === "electronic_water_filter") { %>
+                                <p class="dynamic-text">
+                                    <strong>Water Source:</strong> Electronic water filters provide clean water but have a higher carbon footprint due to electricity usage. Consider manual filters when possible.
+                                </p>
+                            <% } else if(drinking_water_source === "manual_water_filter") { %>
+                                <p class="dynamic-text">
+                                    <strong>Water Source:</strong> Manual water filters are an environmentally friendly choice with minimal carbon impact.
+                                </p>
+                            <% } else if(drinking_water_source === "boiling_water") { %>
+                                <p class="dynamic-text">
+                                    <strong>Water Source:</strong> Boiling water is energy-efficient and has a relatively low carbon footprint.
+                                </p>
+                            <% } else if(drinking_water_source === "municipal_tap_water") { %>
+                                <p class="dynamic-text">
+                                    <strong>Water Source:</strong> Municipal tap water has a carbon footprint due to treatment and distribution processes.
+                                </p>
+                            <% } %>
+                        </div>
+                    <% } %>
+
+                    <!-- Cooking Water Section -->
+                    <% if(locals.cookingWaterConsumption != null){ %>
+                        <div class="cooking-water-section">
+                            <h3>Cooking Water Analysis</h3>
+                            
+                            <% if(meals_count == 1) { %>
+                                <p class="dynamic-text alert alert-info">
+                                    <strong>Cooking Water:</strong> You're using <strong><%=cookingWaterConsumption.toFixed(2)%> liters</strong> of water for cooking 1 meal per day. This is an efficient approach to water usage for cooking.
+                                </p>
+                            <% } else if(meals_count == 2) { %>
+                                <p class="dynamic-text alert alert-success">
+                                    <strong>Cooking Water:</strong> You're using <strong><%=cookingWaterConsumption.toFixed(2)%> liters</strong> of water for cooking 2 meals per day, which is a standard amount for home cooking.
+                                </p>
+                            <% } else if(meals_count == 3) { %>
+                                <p class="dynamic-text alert alert-success">
+                                    <strong>Cooking Water:</strong> You're using <strong><%=cookingWaterConsumption.toFixed(2)%> liters</strong> of water for cooking 3 meals per day. Consider water-saving techniques like reusing cooking water for plants or using a steamer.
+                                </p>
+                            <% } %>
+                            
+                            <p class="dynamic-text">
+                                <strong>Water Conservation Tip:</strong> When cooking, try to use the minimum amount of water necessary. Steaming vegetables instead of boiling them uses less water and retains more nutrients.
+                            </p>
+                        </div>
+                    <% } %>
+
+                    <!-- Bathing Water Section -->
+                    <% if(locals.bathingWaterConsumption != null){ %>
+                        <div class="bathing-water-section">
+                            <h3>Bathing Water Analysis</h3>
+                            
+                            <% if(bath_count == 1) { %>
+                                <p class="dynamic-text alert alert-success">
+                                    <strong>Bathing Water:</strong> You're using <strong><%=bathingWaterConsumption.toFixed(2)%> liters</strong> of water for bathing once per day, which is water-efficient.
+                                </p>
+                            <% } else if(bath_count == 2) { %>
+                                <p class="dynamic-text alert alert-warning">
+                                    <strong>Bathing Water:</strong> You're using <strong><%=bathingWaterConsumption.toFixed(2)%> liters</strong> of water for bathing twice per day. Consider reducing bath frequency or taking shorter showers to conserve water.
+                                </p>
+                            <% } else if(bath_count == 3) { %>
+                                <p class="dynamic-text alert alert-danger">
+                                    <strong>High Water Usage:</strong> You're using <strong><%=bathingWaterConsumption.toFixed(2)%> liters</strong> of water for bathing three times per day, which is considerably higher than recommended. Try reducing your bath frequency or shortening your shower time.
+                                </p>
+                            <% } %>
+                            
+                            <% if(bathing_water_source === "desalinated_water") { %>
+                                <p class="dynamic-text">
+                                    <strong>Water Source:</strong> Desalinated water has a higher environmental impact due to energy-intensive processing.
+                                </p>
+                            <% } else if(bathing_water_source === "ground_water") { %>
+                                <p class="dynamic-text">
+                                    <strong>Water Source:</strong> Groundwater has a moderate carbon footprint primarily from pumping energy.
+                                </p>
+                            <% } else if(bathing_water_source === "municipal_water") { %>
+                                <p class="dynamic-text">
+                                    <strong>Water Source:</strong> Municipal water has a relatively lower carbon footprint compared to other sources due to efficient infrastructure.
+                                </p>
+                            <% } else if(bathing_water_source === "municipal_and_ground_water") { %>
+                                <p class="dynamic-text">
+                                    <strong>Water Source:</strong> Your mixed water source has a moderate carbon footprint.
+                                </p>
+                            <% } %>
+                        </div>
+                    <% } %>
+
+                    <!-- Washroom Water Section -->
+                    <% if(locals.washroomWaterConsumption != null){ %>
+                        <div class="washroom-water-section">
+                            <h3>Washroom Water Analysis</h3>
+                            
+                            <% 
+                            // Average flushes per day
+                            const avgFlushesPerDay = 5;
+                            %>
+                            
+                            <% if(washroom_count < avgFlushesPerDay){ %>
+                                <p class="dynamic-text alert alert-info">
+                                    <strong>Washroom Usage:</strong> Your washroom water consumption of <strong><%=washroomWaterConsumption.toFixed(2)%> liters</strong> for <%=washroom_count%> uses per day is below average. This is good for water conservation.
+                                </p>
+                            <% } else if(washroom_count >= avgFlushesPerDay && washroom_count <= 7){ %>
+                                <p class="dynamic-text alert alert-success">
+                                    <strong>Normal Usage:</strong> Your washroom water consumption of <strong><%=washroomWaterConsumption.toFixed(2)%> liters</strong> for <%=washroom_count%> uses per day is within the normal range.
+                                </p>
+                            <% } else { %>
+                                <p class="dynamic-text alert alert-info">
+                                    <strong>High Frequency:</strong> Your washroom water consumption of <strong><%=washroomWaterConsumption.toFixed(2)%> liters</strong> for <%=washroom_count%> uses per day is above average. Consider the practice "if it's yellow, let it mellow" when appropriate to reduce water usage.
+                                </p>
+                            <% } %>
+                            
+                            <p class="dynamic-text">
+                                <strong>Water Conservation Tip:</strong> Consider installing a dual-flush toilet or placing a water displacement device in your tank to reduce water usage per flush.
+                            </p>
+                        </div>
+                    <% } %>
+
+                    <!-- Laundry Water Section -->
+                    <% if(locals.laundaryWaterConsumption != null){ %>
+                        <div class="laundry-water-section">
+                            <h3>Laundry Water Analysis</h3>
+                            
+                            <% if(outfits_count === 1){ %>
+                                <p class="dynamic-text alert alert-success">
+                                    <strong>Efficient Laundry Usage:</strong> Your laundry water consumption of <strong><%=laundaryWaterConsumption.toFixed(2)%> liters</strong> for changing 1 outfit per day is efficient and environmentally friendly.
+                                </p>
+                            <% } else if(outfits_count === 2){ %>
+                                <p class="dynamic-text alert alert-success">
+                                    <strong>Moderate Laundry Usage:</strong> Your laundry water consumption of <strong><%=laundaryWaterConsumption.toFixed(2)%> liters</strong> for changing 2 outfits per day is within reasonable limits.
+                                </p>
+                            <% } else if(outfits_count === 3){ %>
+                                <p class="dynamic-text alert alert-warning">
+                                    <strong>High Laundry Usage:</strong> Your laundry water consumption of <strong><%=laundaryWaterConsumption.toFixed(2)%> liters</strong> for changing 3 outfits per day is higher than necessary. Consider rewearing clothes that aren't soiled or sweaty.
+                                </p>
+                            <% } else { %>
+                                <p class="dynamic-text alert alert-danger">
+                                    <strong>Very High Laundry Usage:</strong> Your laundry water consumption of <strong><%=laundaryWaterConsumption.toFixed(2)%> liters</strong> for changing 4 outfits per day is significantly higher than recommended. Try to reduce the number of outfit changes or use spot cleaning when possible.
+                                </p>
+                            <% } %>
+                            
+                            <p class="dynamic-text">
+                                <strong>Water Conservation Tip:</strong> Wait until you have a full load before running your washing machine, and consider using cold water which uses less energy and is often just as effective for most clothes.
+                            </p>
+                        </div>
+                    <% } %>
+
+                    <!-- Total Summary Section -->
+                    <% if(locals.totalWaterCFPerDay != null){ %>
+                        <div class="total-summary">
+                            <h3>Daily Water Usage Summary</h3>
+                            <% 
+                            // Calculate total water usage
+                            const totalWaterUsage = drinkingWaterConsumption + cookingWaterConsumption + bathingWaterConsumption + washroomWaterConsumption + laundaryWaterConsumption;
+                            
+                            // Define average daily water usage
+                            const avgDailyWaterUsage = 150; // Average daily water usage per person (liters)
+                            const lowWaterUsage = 100; // Low water usage threshold (liters)
+                            const highWaterUsage = 200; // High water usage threshold (liters)
+                            %>
+                            
+                            <% if(totalWaterUsage < lowWaterUsage){ %>
+                                <p class="dynamic-text alert alert-success">
+                                    <strong>Excellent Conservation:</strong> Your total daily water usage of <strong><%=totalWaterUsage.toFixed(2)%> liters</strong> is significantly below average. You're making a positive impact on water conservation!
+                                </p>
+                            <% } else if(totalWaterUsage >= lowWaterUsage && totalWaterUsage <= highWaterUsage){ %>
+                                <p class="dynamic-text alert alert-success">
+                                    <strong>Balanced Usage:</strong> Your total daily water usage of <strong><%=totalWaterUsage.toFixed(2)%> liters</strong> is within reasonable limits. You're using water responsibly while meeting your needs.
+                                </p>
+                            <% } else { %>
+                                <p class="dynamic-text alert alert-warning">
+                                    <strong>High Water Usage:</strong> Your total daily water usage of <strong><%=totalWaterUsage.toFixed(2)%> liters</strong> exceeds the recommended amount. Consider implementing some of the water-saving practices suggested below.
+                                </p>
+                            <% } %>
+                            
+                            <p class="dynamic-text">
+                                <strong>Environmental Impact:</strong> The CO2 emissions from your daily water usage is <strong><%=totalWaterCFPerDay.toFixed(3)%> kg</strong>, which amounts to <strong><%=totalWaterCFPerYear.toFixed(2)%> kg</strong> per year.
+                            </p>
+
+                            <!-- Water Recommendations Section -->
+                            <% if(locals.totalWaterCFPerDay != null){ %>
+                                <div class="recommendations-section mt-4">
+                                    <h3>Water Usage Recommendations</h3>
+                                    
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h4 class="card-title">How to Improve Your Water Usage</h4>
+                                            
+                                            <h5>Drinking Water Recommendations</h5>
+                                            <ul class="recommendation-list">
+                                                <li>Aim for 2.5-4.0 liters of drinking water daily for optimal hydration</li>
+                                                <li>Consider using manual water filters instead of electronic ones to reduce carbon footprint</li>
+                                                <li>Keep track of your water intake throughout the day</li>
+                                                <li>Use reusable water bottles instead of disposable plastic bottles</li>
+                                            </ul>
+                                            
+                                            <h5>Cooking Water Recommendations</h5>
+                                            <ul class="recommendation-list">
+                                                <li>Use minimal water when cooking - just enough to get the job done</li>
+                                                <li>Try steaming vegetables instead of boiling to use less water and retain more nutrients</li>
+                                                <li>Reuse cooking water for plants or to make soups and broths</li>
+                                                <li>Consider batch cooking to reduce the overall water used for food preparation</li>
+                                            </ul>
+                                            
+                                            <h5>Bathing Water Recommendations</h5>
+                                            <ul class="recommendation-list">
+                                                <% if(bath_count > 1) { %>
+                                                <li>Consider reducing bath frequency to once per day when possible</li>
+                                                <% } %>
+                                                <li>Take shorter showers (aim for 5 minutes or less)</li>
+                                                <li>Install low-flow showerheads to reduce water usage without sacrificing pressure</li>
+                                                <li>Turn off the water while lathering or shampooing</li>
+                                                <li>Consider collecting cold water while waiting for the shower to warm up</li>
+                                            </ul>
+                                            
+                                            <h5>Washroom Water Recommendations</h5>
+                                            <ul class="recommendation-list">
+                                                <li>Install a dual-flush toilet or place a water displacement device in your tank</li>
+                                                <% if(washroom_count > 7) { %>
+                                                <li>Follow the "if it's yellow, let it mellow" practice when appropriate</li>
+                                                <% } %>
+                                                <li>Check for and fix any toilet leaks promptly</li>
+                                                <li>Consider installing a low-flow toilet if you're renovating</li>
+                                            </ul>
+                                            
+                                            <h5>Laundry Water Recommendations</h5>
+                                            <ul class="recommendation-list">
+                                                <li>Wait until you have full loads before running your washing machine</li>
+                                                <li>Use cold water for washing clothes when possible</li>
+                                                <% if(outfits_count > 2) { %>
+                                                <li>Rewear clothes that aren't soiled or sweaty</li>
+                                                <li>Use spot cleaning rather than washing entire garments when appropriate</li>
+                                                <li>Reduce outfit changes to 1-2 per day when possible</li>
+                                                <% } %>
+                                                <li>Consider upgrading to a high-efficiency washing machine</li>
+                                            </ul>
+                                            
+                                            <% 
+                                            // Define thresholds for water usage
+                                            const lowWaterUsage = 100; // Low water usage threshold (liters)
+                                            const highWaterUsage = 200; // High water usage threshold (liters)
+                                            const totalWaterUsage = drinkingWaterConsumption + cookingWaterConsumption + bathingWaterConsumption + washroomWaterConsumption + laundaryWaterConsumption;
+                                            %>
+                                            
+                                            <% if(totalWaterUsage < lowWaterUsage) { %>
+                                            <div class="alert alert-success mt-3">
+                                                <strong>Great job!</strong> You're making water-conscious choices. Keep it up!
+                                            </div>
+                                            <% } else if(totalWaterUsage >= lowWaterUsage && totalWaterUsage <= highWaterUsage) { %>
+                                            <div class="alert alert-info mt-3">
+                                                <strong>Good progress!</strong> Your water usage has a moderate environmental impact. Small changes can help reduce it further.
+                                            </div>
+                                            <% } else { %>
+                                            <div class="alert alert-warning mt-3">
+                                                <strong>Room for improvement!</strong> Making small changes to your water habits can significantly reduce your consumption and carbon footprint.
+                                            </div>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Weekly Challenge -->
+                                    <div class="card mt-3">
+                                        <div class="card-body">
+                                            <h4 class="card-title">Weekly Water Challenge</h4>
+                                            <% 
+                                            const challenges = [
+                                                "Cut your shower time by 2 minutes each day this week",
+                                                "Use a reusable water bottle instead of buying bottled water",
+                                                "Check all faucets for leaks and fix any you find",
+                                                "Collect and reuse cooking water for plants",
+                                                "Use a basin when washing dishes instead of running water",
+                                                "Install a faucet aerator in one bathroom or kitchen sink",
+                                                "Reduce laundry loads by 1-2 this week by rewearing clothes when possible"
+                                            ];
+                                            
+                                            // Randomly select a challenge
+                                            const randomChallenge = challenges[Math.floor(Math.random() * challenges.length)];
+                                            %>
+                                            
+                                            <p class="dynamic-text">This week's challenge: <strong><%= randomChallenge %></strong></p>
+                                            
+                                            <p class="dynamic-text">Completing this challenge could help reduce your water usage and environmental impact!</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <% } %>
+                        </div>
+                    <% } %>
+                </div>              
+            </div>
+            <div class="undraw-div col-6 position-relative">
+                <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="500" viewBox="0 0 514 611.43675" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" artist="Katerina Limpitsouni" source="https://undraw.co/">
+                    <circle cx="129" cy="112.43675" r="57" fill="#3f3d56" />
+                    <circle cx="456" cy="131.43675" r="57" fill="#3f3d56" />
+                    <path d="M800,216.71838a56.99618,56.99618,0,0,0-51.899,33.43817,56.99161,56.99161,0,0,1,89.7981,66.12366A56.99065,56.99065,0,0,0,800,216.71838Z" transform="translate(-343 -144.28162)" fill="#6c63ff" />
+                    <path d="M471,197.71838a56.99618,56.99618,0,0,1,51.899,33.43817,56.99161,56.99161,0,0,0-89.7981,66.12366A56.99065,56.99065,0,0,1,471,197.71838Z" transform="translate(-343 -144.28162)" fill="#6c63ff" />
+                    <path d="M637,540.71838a147.12018,147.12018,0,1,1-147-147A146.50507,146.50507,0,0,1,637,540.71838Z" transform="translate(-343 -144.28162)" fill="#3f3d56" />
+                    <path d="M637,540.71838a146.50507,146.50507,0,0,1-13.21,60.99A174.12072,174.12072,0,0,1,454.53,398.02837,147.12018,147.12018,0,0,1,637,540.71838Z" transform="translate(-343 -144.28162)" fill="#6c63ff" />
+                    <circle cx="283" cy="261.43675" r="174" fill="#3f3d56" />
+                    <path d="M668.28424,411.6701a56.99942,56.99942,0,0,1,79.62048-11.76959,57.0021,57.0021,0,1,0-79.62048,11.76959Z" transform="translate(-343 -144.28162)" fill="#fff" />
+                    <path d="M535.28424,422.6701a56.99942,56.99942,0,0,1,79.62048-11.76959,57.0021,57.0021,0,1,0-79.62048,11.76959Z" transform="translate(-343 -144.28162)" fill="#fff" />
+                    <circle cx="230" cy="221.43675" r="21" fill="#3f3d56" />
+                    <circle cx="366" cy="205.43675" r="21" fill="#3f3d56" />
+                    <circle cx="296" cy="267.43675" r="11" fill="#ff6584" />
+                    <path d="M474,723.08941v-48.371H458v48.371a24.00589,24.00589,0,0,0-16,22.62891v.00006h48v-.00006A24.00589,24.00589,0,0,0,474,723.08941Z" transform="translate(-343 -144.28162)" fill="#3f3d56" />
+                    <path d="M533,723.08941v-48.371H517v48.371a24.00589,24.00589,0,0,0-16,22.62891v.00006h48v-.00006A24.00589,24.00589,0,0,0,533,723.08941Z" transform="translate(-343 -144.28162)" fill="#3f3d56" />
+                    <path
+                        d="M554.86224,248.40509c-7.24978-11.67213-12.11946-25.38328-10.61059-39.04057s10.45529-26.98389,23.62645-30.89776,29.48724,4.19458,31.96939,17.70891a111.12764,111.12764,0,0,1,58.87866-49.0366c11.5115-4.05635,26.80946-4.97621,33.46571,5.25428,3.29431,5.06328,3.64668,11.94742,8.05959,16.0724,6.91788,6.46652,18.01131,1.912,27.46474,2.46471,13.29416.77724,23.99614,13.18432,25.67083,26.39545s-4.17661,26.48759-12.81342,36.62387-19.87194,17.65607-30.95343,25.04114"
+                        transform="translate(-343 -144.28162)"
+                        fill="#3f3d56"
+                    />
+                    <path
+                        d="M658.1277,451.99453c.71609-.75686,1.45552-1.48981,2.2279-2.18939q.51248-.46416,1.04132-.90989.33-.27813.66617-.54861c.38748-.31231.51-.38833.04016-.03958a43.621,43.621,0,0,1,5.35807-3.43006q1.28936-.69232,2.62392-1.2958c.20943-.09464.42028-.18563.6302-.27908-.943.41978-.20357.08648.03881-.01083q.80067-.32144,1.61317-.61177a46.36971,46.36971,0,0,1,6.15624-1.72882c.963-.20047,1.93151-.35572,2.9025-.51071.65372-.10434-.82292.09137-.16434.02306.28767-.02984.57456-.068.86227-.098q.8634-.09,1.72967-.149a48.37288,48.37288,0,0,1,6.24653-.02222c1.0396.06348,2.07405.169,3.10816.29138-1.04285-.12337.15169.0283.51845.08849q.85419.14017,1.70288.31173a45.52465,45.52465,0,0,1,5.99253,1.64078q.7321.25584,1.45474.53761c.26753.10422.53321.21269.79942.32019-.13449-.05431-.87663-.38953-.12484-.04826.94087.4271,1.87335.8668,2.78589,1.35222a44.00866,44.00866,0,0,1,5.36947,3.4225c.51894.381-.58371-.4834-.092-.067.22.18632.4491.36256.67031.54764q.53226.44532,1.04821.90973c.87986.79268,1.72354,1.62567,2.53546,2.48766q1.11213,1.18069,2.13962,2.43733c-.00934-.01143.77165.95673.35615.43465-.34858-.438.14419.19132.22244.29612q.62088.83148,1.2059,1.68888a52.35577,52.35577,0,0,1,3.438,5.83477q.72589,1.432,1.37088,2.903c.09456.21512.42249,1.00975.06729.14495.09618.23416.19226.4683.28641.70331q.35391.88337.68156,1.777a83.66983,83.66983,0,0,1,3.61207,13.44484q.32668,1.7427.59806,3.49512.12162.78171.233,1.565c-.00191-.01344.17153,1.27339.08139.5797-.08025-.61761.05791.46652.07234.58235.30331,2.43549.54307,4.87864.73712,7.32517.38061,4.79876.58421,9.60956.73028,14.42055.37056,12.20526.68641,24.41242,1.02876,36.61851l2.097,74.76405,2.097,74.76405.26031,9.28105a4.5,4.5,0,0,0,9,0l-2.15481-76.8265-2.14034-76.3109-1.0774-38.41325c-.28848-10.28526-.70314-20.56-2.286-30.74231-2.91528-18.75309-11.38515-38.24818-29.492-46.76336-16.91172-7.95315-37.84094-6.10848-52.65777,5.45611a41.37311,41.37311,0,0,0-4.61235,4.18189,4.5,4.5,0,0,0,6.364,6.364Z"
+                        transform="translate(-343 -144.28162)"
+                        fill="#6c63ff"
+                    />
+                    <path
+                        d="M692,593.71838a5.00588,5.00588,0,0,0-5,5L696.99805,750.653A5.02312,5.02312,0,0,0,702,755.71838h82a5.00589,5.00589,0,0,0,5-5L799.002,598.653A4.99545,4.99545,0,0,0,794,593.71838Z"
+                        transform="translate(-343 -144.28162)"
+                        fill="#e6e6e6"
+                    />
+                    <path
+                        d="M699.916,601.21838a5.00022,5.00022,0,0,0-4.98829,5.334l9.19434,137a5.01416,5.01416,0,0,0,4.98828,4.666h67.7793a5.01416,5.01416,0,0,0,4.98828-4.666l9.19434-137a5.00022,5.00022,0,0,0-4.98829-5.334Z"
+                        transform="translate(-343 -144.28162)"
+                        fill="#6c63ff"
+                    />
+                    <path d="M730,624.71838a2.0026,2.0026,0,0,0-2,2v11a2.0026,2.0026,0,0,0,2,2h17a2.0026,2.0026,0,0,0,2-2v-11a2.0026,2.0026,0,0,0-2-2Z" transform="translate(-343 -144.28162)" fill="#e6e6e6" />
+                    <path d="M749,653.71838a2.0026,2.0026,0,0,0-2,2v11a2.0026,2.0026,0,0,0,2,2h17a2.0026,2.0026,0,0,0,2-2v-11a2.0026,2.0026,0,0,0-2-2Z" transform="translate(-343 -144.28162)" fill="#e6e6e6" />
+                    <path d="M731,677.71838a2.0026,2.0026,0,0,0-2,2v11a2.0026,2.0026,0,0,0,2,2h17a2.0026,2.0026,0,0,0,2-2v-11a2.0026,2.0026,0,0,0-2-2Z" transform="translate(-343 -144.28162)" fill="#e6e6e6" />
+                    <path
+                        d="M408.02912,619.87764c5.20361,1.72593,8.86833,6.153,11.91739,10.49261,3.14306,4.47344,6.02393,9.3309,10.31951,12.825a16.86449,16.86449,0,0,0,13.27782,3.99153c4.70985-.70988,8.70249-4.00205,9.41882-8.85849.94328-6.39519-3.53259-12.31424-7.45889-16.86382l-1.06066,2.56066c6.256.67461,11.69494,4.24092,17.42339,6.53652,5.48859,2.19949,11.98079,3.39973,17.46382.53229,4.2071-2.20017,6.8304-6.60175,7.71925-11.16377a22.96256,22.96256,0,0,0-2.1636-14.619c-2.91884-5.96756-7.70514-10.79053-12.34784-15.43525l-1.45942,2.50708c6.90241,1.0365,14.59846,2.00273,20.58757-2.43263a12.205,12.205,0,0,0,4.81252-7.02512,13.57582,13.57582,0,0,0-1.46708-9.1959c-3.14917-6.13321-9.09331-10.4568-14.4222-14.57036a210.26823,210.26823,0,0,0-40.15785-24.41047c-1.73974-.8086-3.26517,1.77657-1.51416,2.59041a211.45547,211.45547,0,0,1,34.77067,20.38121c5.25115,3.797,10.80041,7.71218,15.17627,12.52832,3.71485,4.08863,7.09835,10.34266,3.04126,15.39736-4.77248,5.946-13.40786,4.83868-20.02948,3.84435a1.51338,1.51338,0,0,0-1.45942,2.50707c6.91981,6.92282,15.13773,15.23412,13.93421,25.88856-.45627,4.03926-2.37265,8.16489-5.96714,10.301-4.88613,2.90369-10.99689,1.40912-15.91824-.59856-5.97472-2.43741-11.47953-5.85756-18.02253-6.56311-1.41-.152-1.81833,1.68272-1.06066,2.56066,3.17456,3.67851,6.9826,8.46477,6.70065,13.62256-.23592,4.31562-3.99884,6.89747-8.03407,7.14151-10.26475.62077-15.44711-10.06632-20.65136-17.07432-3.29369-4.43525-7.2023-8.51008-12.571-10.29078-1.83668-.60919-2.62417,2.287-.79752,2.89284Z"
+                        transform="translate(-343 -144.28162)"
+                        fill="#6c63ff"
+                    />
+                </svg>
+                
+            </div>
+            </div>
+        </main>
+<%- include("partials/footer.ejs") %>
