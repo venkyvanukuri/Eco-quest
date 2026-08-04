@@ -1,0 +1,267 @@
+<%
+/*
+  recommendations-partial.ejs  (v2 — with feedback buttons)
+  ─────────────────────────────────────────────────────────────
+  Place in:  views/partials/recommendations-partial.ejs
+  Include:   <%- include("partials/recommendations-partial.ejs") %>
+
+  Requires:  locals.recommendations  (Array from getPersonalisedRecs())
+*/
+%>
+
+<% if (locals.recommendations && locals.recommendations.length > 0) { %>
+
+<div class="recommendations-engine-section mt-4" id="rec-section">
+
+    <%-- Header --%>
+    <div class="rec-header d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" class="me-2"
+                 xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L13.09 8.26L19 7L15.45 12L19 17L13.09 15.74L12 22L10.91 15.74L5 17L8.55 12L5 7L10.91 8.26L12 2Z"
+                      fill="#6c63ff" stroke="#6c63ff" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <h3 class="mb-0" style="color:#3f3d56; font-size:1.15rem; font-weight:700;">
+                Personalised Recommendations
+            </h3>
+        </div>
+        <%
+            const highCount   = locals.recommendations.filter(r => r.priority === "high").length;
+            const mediumCount = locals.recommendations.filter(r => r.priority === "medium").length;
+            const lowCount    = locals.recommendations.filter(r => r.priority === "low").length;
+        %>
+        <div class="d-flex gap-2">
+            <% if (highCount > 0) { %>
+                <span class="badge" style="background:#dc354520;color:#dc3545;font-size:.75rem;padding:5px 10px;border-radius:20px;font-weight:600;">
+                    🔴 <%= highCount %> Urgent
+                </span>
+            <% } %>
+            <% if (mediumCount > 0) { %>
+                <span class="badge" style="background:#fd7e1420;color:#fd7e14;font-size:.75rem;padding:5px 10px;border-radius:20px;font-weight:600;">
+                    🟡 <%= mediumCount %> Medium
+                </span>
+            <% } %>
+            <% if (lowCount > 0) { %>
+                <span class="badge" style="background:#28a74520;color:#28a745;font-size:.75rem;padding:5px 10px;border-radius:20px;font-weight:600;">
+                    🟢 <%= lowCount %> Good
+                </span>
+            <% } %>
+        </div>
+    </div>
+
+    <%
+        // Sort: high → medium → low, then by score desc
+        const sorted = [...locals.recommendations].sort((a, b) => {
+            const po = { high: 0, medium: 1, low: 2 };
+            const pd = (po[a.priority] ?? 3) - (po[b.priority] ?? 3);
+            if (pd !== 0) return pd;
+            return (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0);
+        });
+    %>
+
+    <% sorted.forEach(function(rec) { %>
+        <%
+            let borderColor = "#6c63ff";
+            let bgTint      = "#6c63ff11";
+            let priorityBadge = "💡 Info";
+
+            if (rec.priority === "high") {
+                borderColor   = "#dc3545";
+                bgTint        = "#dc354508";
+                priorityBadge = "⚠️ High Priority";
+            } else if (rec.priority === "medium") {
+                borderColor   = "#fd7e14";
+                bgTint        = "#fd7e1408";
+                priorityBadge = "📌 Medium Priority";
+            } else if (rec.priority === "low") {
+                borderColor   = "#28a745";
+                bgTint        = "#28a74508";
+                priorityBadge = "✅ Good Practice";
+            }
+
+            // Show "shown N times" only if shown more than once
+            const timesShown = parseInt(rec.times_shown || 1);
+        %>
+
+        <div class="rec-card mb-3"
+             id="rec-card-<%= rec.rec_log_id %>"
+             data-rec-id="<%= rec.rec_log_id %>"
+             style="
+                border-left: 4px solid <%= borderColor %>;
+                background: #fff;
+                border-radius: 12px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+                overflow: hidden;
+                transition: opacity 0.4s ease, transform 0.4s ease;
+             ">
+
+            <%-- Card Top Row --%>
+            <div class="px-3 pt-3 pb-1 d-flex justify-content-between align-items-start">
+                <div style="flex:1;">
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                        <span style="
+                            background: <%= borderColor %>22;
+                            color: <%= borderColor %>;
+                            font-size:.68rem; font-weight:700;
+                            padding:2px 10px; border-radius:20px;
+                            text-transform:uppercase; letter-spacing:.5px;
+                        ">
+                            <%= rec.category %>
+                        </span>
+                        <span style="
+                            background: <%= borderColor %>15;
+                            color: <%= borderColor %>;
+                            font-size:.68rem; font-weight:600;
+                            padding:2px 10px; border-radius:20px;
+                        ">
+                            <%= priorityBadge %>
+                        </span>
+                        <% if (timesShown > 1) { %>
+                            <span style="
+                                background:#f0f0f0; color:#888;
+                                font-size:.65rem; padding:2px 8px;
+                                border-radius:20px;
+                            " title="This recommendation has appeared <%= timesShown %> times">
+                                🔁 Shown <%= timesShown %>×
+                            </span>
+                        <% } %>
+                    </div>
+                    <h5 class="rec-title mb-0" style="color:#3f3d56;font-size:.95rem;font-weight:700;">
+                        <%= rec.title %>
+                    </h5>
+                </div>
+            </div>
+
+            <%-- Message --%>
+            <div class="px-3 py-2">
+                <p class="rec-message mb-0" style="color:#555;font-size:.875rem;line-height:1.65;">
+                    <%= rec.message %>
+                </p>
+            </div>
+
+            <%-- Action box --%>
+            <% if (rec.action_text) { %>
+            <div class="mx-3 mb-2 px-3 py-2" style="
+                background:<%= borderColor %>11;
+                border:1px dashed <%= borderColor %>55;
+                border-radius:8px;
+            ">
+                <p class="mb-0" style="font-size:.83rem;color:#3f3d56;">
+                    <strong style="color:<%= borderColor %>;">🎯 Action:</strong>
+                    &nbsp;<%= rec.action_text %>
+                </p>
+            </div>
+            <% } %>
+
+            <%-- Feedback buttons --%>
+            <div class="px-3 pb-3 pt-1 d-flex gap-2 flex-wrap rec-feedback-row">
+                <button
+                    class="btn rec-btn-action"
+                    onclick="sendFeedback(<%= rec.rec_log_id %>, 'actioned')"
+                    style="
+                        background:#28a74515;color:#28a745;
+                        border:1px solid #28a74555;
+                        border-radius:20px;font-size:.78rem;
+                        padding:4px 14px;font-weight:600;
+                        cursor:pointer;transition:all .2s;
+                    "
+                    title="Mark this as done — removes it from your active list">
+                    ✅ Done — I've done this
+                </button>
+                <button
+                    class="btn rec-btn-snooze"
+                    onclick="sendFeedback(<%= rec.rec_log_id %>, 'snoozed', 48)"
+                    style="
+                        background:#6c63ff15;color:#6c63ff;
+                        border:1px solid #6c63ff55;
+                        border-radius:20px;font-size:.78rem;
+                        padding:4px 14px;font-weight:600;
+                        cursor:pointer;transition:all .2s;
+                    "
+                    title="Snooze for 48 hours">
+                    ⏰ Remind me later
+                </button>
+                <button
+                    class="btn rec-btn-dismiss"
+                    onclick="sendFeedback(<%= rec.rec_log_id %>, 'dismissed')"
+                    style="
+                        background:#f5f5f5;color:#999;
+                        border:1px solid #ddd;
+                        border-radius:20px;font-size:.78rem;
+                        padding:4px 14px;font-weight:600;
+                        cursor:pointer;transition:all .2s;
+                    "
+                    title="Dismiss — not relevant to you">
+                    ✕ Not relevant
+                </button>
+            </div>
+
+        </div>
+
+    <% }); %>
+
+    <%-- Empty state after all dismissed (hidden by default) --%>
+    <div id="rec-all-clear" style="display:none;" class="text-center py-4">
+        <p style="color:#6c63ff;font-size:1rem;font-weight:600;">
+            🎉 You're all caught up! Check back after your next activity submission.
+        </p>
+    </div>
+
+</div>
+
+
+<%-- Inline JS for feedback --%>
+<script>
+async function sendFeedback(recLogId, feedbackType, snoozeHours = 24) {
+    const card = document.getElementById('rec-card-' + recLogId);
+    if (!card) return;
+
+    // Optimistic UI — fade out card immediately
+    card.style.opacity    = "0.4";
+    card.style.transform  = "scale(0.97)";
+    card.style.pointerEvents = "none";
+
+    try {
+        const resp = await fetch('/recommendations/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ recLogId, feedbackType, snoozeHours })
+        });
+
+        if (!resp.ok) throw new Error('Server error');
+
+        // Remove card from DOM after short delay
+        setTimeout(() => {
+            card.style.transition  = "max-height 0.4s ease, margin 0.3s ease, padding 0.3s ease, opacity 0.3s ease";
+            card.style.maxHeight   = card.scrollHeight + "px";
+            requestAnimationFrame(() => {
+                card.style.maxHeight   = "0";
+                card.style.marginBottom = "0";
+                card.style.paddingTop  = "0";
+                card.style.opacity     = "0";
+            });
+            setTimeout(() => {
+                card.remove();
+                checkAllClear();
+            }, 450);
+        }, 200);
+
+    } catch (err) {
+        // Restore on error
+        card.style.opacity      = "1";
+        card.style.transform    = "scale(1)";
+        card.style.pointerEvents = "auto";
+        console.error('Feedback error:', err);
+    }
+}
+
+function checkAllClear() {
+    const remaining = document.querySelectorAll('[id^="rec-card-"]');
+    if (remaining.length === 0) {
+        const allClear = document.getElementById('rec-all-clear');
+        if (allClear) allClear.style.display = "block";
+    }
+}
+</script>
+
+<% } %>
